@@ -28,7 +28,7 @@ fetch() { # name url tag
 
 # ---------- OpenSSL ----------
 if [ ! -f "$PREFIX/lib/libcrypto.a" ] && [ ! -f "$PREFIX/lib64/libcrypto.a" ]; then
-	fetch openssl https://github.com openssl-3.3.2
+	fetch openssl https://github.com/openssl/openssl.git openssl-3.3.2
 	pushd "$WORK/openssl" >/dev/null
 	if [ "$TARGET" = "device" ]; then CONF=ios64-xcrun; else CONF=iossimulator-xcrun; fi
 	export CROSS_TOP="$(xcrun --sdk $SDK --show-sdk-platform-path)/Developer"
@@ -44,14 +44,14 @@ OPENSSL_LIB_DIR="$PREFIX/lib"
 
 # ---------- Opus ----------
 if [ ! -f "$PREFIX/lib/libopus.a" ]; then
-	fetch opus https://github.com v1.5.2
+	fetch opus https://github.com/xiph/opus.git v1.5.2
 	cmake -S "$WORK/opus" -B "$WORK/opus-b" "${CMAKE_IOS_ARGS[@]}" -DOPUS_BUILD_PROGRAMS=OFF -DOPUS_BUILD_TESTING=OFF
 	cmake --build "$WORK/opus-b" -j"$JOBS" && cmake --install "$WORK/opus-b"
 fi
 
 # ---------- libevent ----------
 if [ ! -f "$PREFIX/lib/libevent_core.a" ]; then
-	fetch libevent https://github.com release-2.1.12-stable
+	fetch libevent https://github.com/libevent/libevent.git release-2.1.12-stable
 	cmake -S "$WORK/libevent" -B "$WORK/libevent-b" "${CMAKE_IOS_ARGS[@]}" \
 		-DEVENT__LIBRARY_TYPE=STATIC -DEVENT__DISABLE_OPENSSL=ON -DEVENT__DISABLE_TESTS=ON \
 		-DEVENT__DISABLE_SAMPLES=ON -DEVENT__DISABLE_BENCHMARK=ON -DEVENT__DISABLE_REGRESS=ON
@@ -60,14 +60,14 @@ fi
 
 # ---------- json-c ----------
 if [ ! -f "$PREFIX/lib/libjson-c.a" ]; then
-	fetch json-c https://github.com json-c-0.17-20230812
+	fetch json-c https://github.com/json-c/json-c.git json-c-0.17-20230812
 	cmake -S "$WORK/json-c" -B "$WORK/json-c-b" "${CMAKE_IOS_ARGS[@]}" -DBUILD_TESTING=OFF -DBUILD_APPS=OFF -DDISABLE_EXTRA_LIBS=ON
 	cmake --build "$WORK/json-c-b" -j"$JOBS" && cmake --install "$WORK/json-c-b"
 fi
 
 # ---------- miniupnpc ----------
 if [ ! -f "$PREFIX/lib/libminiupnpc.a" ]; then
-	fetch miniupnp https://github.com miniupnpc_2_2_8
+	fetch miniupnp https://github.com/miniupnp/miniupnp.git miniupnpc_2_2_8
 	cmake -S "$WORK/miniupnp/miniupnpc" -B "$WORK/miniupnp-b" "${CMAKE_IOS_ARGS[@]}" \
 		-DUPNPC_BUILD_STATIC=ON -DUPNPC_BUILD_SHARED=OFF -DUPNPC_BUILD_TESTS=OFF -DUPNPC_BUILD_SAMPLE=OFF
 	cmake --build "$WORK/miniupnp-b" -j"$JOBS" && cmake --install "$WORK/miniupnp-b"
