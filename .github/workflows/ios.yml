@@ -23,6 +23,11 @@ jobs:
       - name: Build dependencies (OpenSSL, curl, opus, libevent, json-c, miniupnpc)
         run: |
           chmod +x ios/scripts/*.sh
+          export PREFIX_DIR="$PWD/build/ios-deps-device/prefix"
+          export OPENSSL_ROOT_DIR="$PREFIX_DIR"
+          export OPENSSL_INCLUDE_DIR="$PREFIX_DIR/include"
+          export OPENSSL_CRYPTO_LIBRARY="$PREFIX_DIR/lib/libcrypto.a"
+          export OPENSSL_SSL_LIBRARY="$PREFIX_DIR/lib/libssl.a"
           ./ios/scripts/build-deps.sh device
       - name: Build libchiaki
         run: ./ios/scripts/build-libchiaki.sh device
