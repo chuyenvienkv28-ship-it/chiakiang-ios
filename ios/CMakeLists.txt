@@ -17,12 +17,15 @@ configure_file("${CHIAKI_ROOT}/lib/config.h.in" "${CMAKE_CURRENT_BINARY_DIR}/gen
 find_program(PROTOC protoc REQUIRED)
 find_package(Python3 REQUIRED COMPONENTS Interpreter)
 set(GEN "${CMAKE_CURRENT_BINARY_DIR}/gen")
+file(MAKE_DIRECTORY "${GEN}")
 add_custom_command(
 	OUTPUT "${GEN}/takion.pb" "${GEN}/takion.pb.c" "${GEN}/takion.pb.h"
 	COMMAND "${PROTOC}" "-o${GEN}/takion.pb" "${CHIAKI_ROOT}/lib/protobuf/takion.proto" "-I${CHIAKI_ROOT}/lib/protobuf"
 	COMMAND ${CMAKE_COMMAND} -E env "PATH=$ENV{PATH}" "${Python3_EXECUTABLE}"
-		"${CHIAKI_ROOT}/third-party/nanopb/generator/nanopb_generator.py" "${GEN}/takion.pb"
+		"${CHIAKI_ROOT}/third-party/nanopb/generator/nanopb_generator.py" -D "${GEN}" "${GEN}/takion.pb"
 	DEPENDS "${CHIAKI_ROOT}/lib/protobuf/takion.proto")
+# Target riêng để Xcode luôn sinh takion.pb.c TRƯỚC khi biên dịch libchiaki
+add_custom_target(chiaki-pb DEPENDS "${GEN}/takion.pb.c" "${GEN}/takion.pb.h")
 
 # ---- nanopb / jerasure / gf-complete ----
 set(TP "${CHIAKI_ROOT}/third-party")
@@ -38,9 +41,11 @@ set(THIRD_PARTY_SRC
 file(GLOB CHIAKI_SRC "${CHIAKI_ROOT}/lib/src/*.c" "${CHIAKI_ROOT}/lib/src/remote/*.c")
 list(FILTER CHIAKI_SRC EXCLUDE REGEX "(ffmpegdecoder|pidecoder|holepunch-test)\\.c$")
 
+set_source_files_properties("${GEN}/takion.pb.c" "${GEN}/takion.pb.h" PROPERTIES GENERATED TRUE)
 add_library(chiaki STATIC ${CHIAKI_SRC} ${THIRD_PARTY_SRC} "${GEN}/takion.pb.c"
 	"${CHIAKI_ROOT}/ios/Bridge/ChiakiShim.c")
 
+add_dependencies(chiaki chiaki-pb)
 target_include_directories(chiaki PUBLIC
 	"${CHIAKI_ROOT}/lib/include" "${GEN}" "${CHIAKI_ROOT}/ios/Bridge")
 target_include_directories(chiaki PRIVATE
