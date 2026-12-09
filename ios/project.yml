@@ -1,0 +1,51 @@
+name: ChiakiRemote
+options:
+  bundleIdPrefix: io.github.chiakiremote
+  deploymentTarget:
+    iOS: "18.0"
+settings:
+  base:
+    SWIFT_VERSION: "5.0"
+    MARKETING_VERSION: "1.0.0"
+    CURRENT_PROJECT_VERSION: "1"
+    TARGETED_DEVICE_FAMILY: "1,2"
+targets:
+  ChiakiRemote:
+    type: application
+    platform: iOS
+    sources:
+      - path: ChiakiRemote
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: io.github.chiakiremote.app
+        SWIFT_OBJC_BRIDGING_HEADER: ChiakiRemote/ChiakiRemote-Bridging-Header.h
+        HEADER_SEARCH_PATHS:
+          - $(SRCROOT)/Bridge
+        LIBRARY_SEARCH_PATHS:
+          - $(SRCROOT)/../build/ios-deps-device/prefix/lib
+        OTHER_LDFLAGS:
+          - -lchiaki
+          - -lcurl
+          - -lssl
+          - -lcrypto
+          - -lopus
+          - -levent_pthreads
+          - -levent_extra
+          - -levent_core
+          - -ljson-c
+          - -lminiupnpc
+          - -lz
+    info:
+      path: ChiakiRemote/Info.plist
+      properties:
+        CFBundleDisplayName: ChiakiRemote
+        UILaunchScreen: {}
+        UIRequiredDeviceCapabilities: [arm64]
+        UISupportedInterfaceOrientations:
+          - UIInterfaceOrientationLandscapeLeft
+          - UIInterfaceOrientationLandscapeRight
+          - UIInterfaceOrientationPortrait
+        NSLocalNetworkUsageDescription: Cần truy cập mạng nội bộ để kết nối máy PlayStation của bạn.
+        NSMicrophoneUsageDescription: Dùng micro để chat khi chơi từ xa.
+        GCSupportsControllerUserInteraction: true
+        UIBackgroundModes: [audio]
