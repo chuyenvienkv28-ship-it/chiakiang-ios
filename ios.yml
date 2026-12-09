@@ -1,0 +1,27 @@
+name: Build iOS IPA (unsigned)
+on:
+  workflow_dispatch:
+  push:
+    paths: ["ios/**", ".github/workflows/ios.yml"]
+
+jobs:
+  build:
+    runs-on: macos-15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          submodules: recursive
+      - name: Công cụ
+        run: |
+          brew install cmake protobuf xcodegen
+          python3 -m pip install --break-system-packages protobuf grpcio-tools
+      - name: Build dependencies (OpenSSL, curl, opus, libevent, json-c, miniupnpc)
+        run: ./ios/scripts/build-deps.sh device
+      - name: Build libchiaki
+        run: ./ios/scripts/build-libchiaki.sh device
+      - name: Tạo IPA
+        run: ./ios/scripts/make-ipa.sh
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ChiakiRemote-ipa
+          path: build/ipa/ChiakiRemote.ipa
