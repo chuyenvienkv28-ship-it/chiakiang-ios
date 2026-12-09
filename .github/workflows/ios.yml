@@ -16,7 +16,9 @@ jobs:
           brew install cmake protobuf xcodegen
           python3 -m pip install --break-system-packages protobuf grpcio-tools
       - name: Build dependencies (OpenSSL, curl, opus, libevent, json-c, miniupnpc)
-        run: ./ios/scripts/build-deps.sh device
+        run: |
+          chmod +x ios/scripts/*.sh
+          ./ios/scripts/build-deps.sh device
       - name: Build libchiaki
         run: ./ios/scripts/build-libchiaki.sh device
       - name: Tạo IPA
