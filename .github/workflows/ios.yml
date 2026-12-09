@@ -11,6 +11,11 @@ jobs:
       - uses: actions/checkout@v4
         with:
           submodules: recursive
+      - name: core code chiaki-ng n third-party
+        run: |
+          git clone --recursive https://github.com/streetpea/chiaki-ng.git /tmp/chiaki-ng
+          cp -rn /tmp/chiaki-ng/* .
+          rm -rf /tmp/chiaki-ng
       - name: Công cụ
         run: |
           brew install cmake protobuf xcodegen
